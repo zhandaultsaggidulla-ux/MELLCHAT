@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private object MellApi {
+object MellApi {
     fun call(
         path: String,
         method: String = "GET",
@@ -179,53 +179,19 @@ private fun MellChatApp() {
 
             if (busy) {
                 CircularProgressIndicator(color = Purple)
-            } else if (user != null) {
-                Text(
-                    "Привет, ${user!!.optString("username")}!",
-                    color = Color.White,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(Modifier.height(18.dp))
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFF20243A)
-                    )
-                ) {
-                    Column(Modifier.padding(20.dp)) {
-                        Text("ТВОЙ MELLCHAT ID", color = Color.LightGray)
-                        Text(
-                            user!!.optString("mell_id"),
-                            color = Color.White,
-                            fontSize = 23.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            user!!.optString("email"),
-                            color = Color.LightGray
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(20.dp))
-
-                Button(
-                    onClick = {
+            } else if (user != null && token != null) {
+                MessengerScreen(
+                    token = token!!,
+                    user = user!!,
+                    onLogout = {
                         prefs.edit().remove("token").apply()
                         token = null
                         user = null
                         email = ""
                         password = ""
                         message = "Вы вышли из аккаунта"
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Выйти")
-                }
+                    }
+                )
             } else {
                 Text(
                     if (register) "Создать аккаунт" else "Вход в аккаунт",
