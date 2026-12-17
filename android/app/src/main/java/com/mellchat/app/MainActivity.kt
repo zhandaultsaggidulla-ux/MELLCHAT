@@ -283,6 +283,8 @@ private fun MellChatApp() {
                                     }
                                 }
 
+                                message = if (register) "Создаю аккаунт..." else "Выполняю вход..."
+
                                 val result = withContext(Dispatchers.IO) {
                                     MellApi.call(
                                         if (register) "/api/register"
@@ -292,14 +294,17 @@ private fun MellChatApp() {
                                     )
                                 }
 
+                                message = "Аккаунт создан. Загружаю профиль..."
+
                                 val newToken = result.getString("token")
-                                val profile = withContext(Dispatchers.IO) {
-                                    MellApi.call("/api/me", token = newToken)
-                                }
 
                                 prefs.edit()
                                     .putString("token", newToken)
                                     .apply()
+
+                                val profile = withContext(Dispatchers.IO) {
+                                    MellApi.call("/api/me", token = newToken)
+                                }
 
                                 token = newToken
                                 user = profile.getJSONObject("user")
