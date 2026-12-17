@@ -274,6 +274,8 @@ private fun MellChatApp() {
                             busy = true
                             message = ""
 
+                            var failedStage = "подготовка данных"
+
                             try {
                                 val body = JSONObject().apply {
                                     put("email", email.trim())
@@ -283,6 +285,7 @@ private fun MellChatApp() {
                                     }
                                 }
 
+                                failedStage = if (register) "регистрация" else "вход"
                                 message = if (register) "Создаю аккаунт..." else "Выполняю вход..."
 
                                 val result = withContext(Dispatchers.IO) {
@@ -302,6 +305,7 @@ private fun MellChatApp() {
                                     .putString("token", newToken)
                                     .apply()
 
+                                failedStage = "загрузка профиля"
                                 val profile = withContext(Dispatchers.IO) {
                                     MellApi.call("/api/me", token = newToken)
                                 }
@@ -311,7 +315,7 @@ private fun MellChatApp() {
                                 password = ""
                                 message = "Успешно!"
                             } catch (e: Exception) {
-                                message = e.message ?: "Ошибка подключения"
+                                message = "Ошибка: $failedStage (${e.javaClass.simpleName}): ${e.message}"
                             }
 
                             busy = false
